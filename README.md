@@ -37,7 +37,7 @@ An account without a limit is reported as it is and never warns. A part your pla
 
 ### Checkmk 2.3, 2.4 and 2.5
 
-Download `cpanel_account-….mkp` from the [releases](https://github.com/arabyhost/check_cpanel/releases/latest), then as the site user:
+Download `cpanel_account-….mkp` from the [Checkmk Exchange](https://exchange.checkmk.com/p/cpanel-account) or the [releases](https://github.com/arabyhost/check_cpanel/releases/latest), then as the site user:
 
 ```
 mkp add cpanel_account-1.0.0.mkp
@@ -91,6 +91,12 @@ Every five to fifteen minutes is often enough: cPanel itself counts disk space a
 
 ## Who makes it
 
-[ArabyHost](https://arabyhost.com/en/), an Arabic-first web host in Cairo. The [guide on our site](https://arabyhost.com/en/guides/monitor-cpanel-account/) explains each number and what to do when it warns. Also from us: [deploy to cPanel from GitHub Actions](https://github.com/arabyhost/cpanel-deploy).
+[ArabyHost](https://arabyhost.com/en/), an Arabic-first web host in Cairo. The [guide on our site](https://arabyhost.com/en/guides/monitor-cpanel-account/) explains each number and what to do when it warns.
+
+Also from us:
+
+- [cpanel_exporter](https://github.com/arabyhost/cpanel_exporter): the same numbers for Prometheus and Grafana, with alert rules and a dashboard.
+- [zabbix-cpanel](https://github.com/arabyhost/zabbix-cpanel): the same for Zabbix, as a template that needs no agent.
+- [cpanel-deploy](https://github.com/arabyhost/cpanel-deploy): sends a build to cPanel from GitHub Actions, Woodpecker or GitLab CI.
 
 License: GPL v2.
