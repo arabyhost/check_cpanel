@@ -34,7 +34,7 @@ class Check(unittest.TestCase):
     def check(self, *options, state, token="TESTTOKEN", host=None, trust=True):
         host = host or "localhost:%d" % self.server.server_address[1]
         command = [sys.executable, str(CHECK), "-H", host, "-u", "demo", *(["--ca-file", self.cert] if trust else []), *options]
-        done = subprocess.run(command, env={"PATH": os.environ["PATH"], "CPANEL_TOKEN": token}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+        done = subprocess.run(command, env={"PATH": os.environ["PATH"], "CPANEL_TOKEN": token, "PYTHONIOENCODING": "ascii"}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
         said = done.stdout.decode()
         self.assertEqual(done.returncode, state, said)
         self.assertNotIn("TESTTOKEN", said)

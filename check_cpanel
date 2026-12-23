@@ -72,6 +72,12 @@ class Account:
         return answer
 
 
+def show(line):
+    """One line in UTF-8, also where the monitoring server runs its plugins without a locale."""
+    sys.stdout.buffer.write((line + "\n").encode("utf-8", "replace"))
+    sys.stdout.flush()
+
+
 class Report:
     def __init__(self):
         self.lines, self.numbers = [], []
@@ -87,7 +93,7 @@ class Report:
         lines = sorted(self.lines, key=lambda line: order.index(line[0]))
         state = lines[0][0] if lines else UNKNOWN
         text = ", ".join(text + MARKS[mark] for mark, text in lines) or "nothing to check"
-        print("CPANEL %s - %s%s" % (STATES[state], text.replace("|", "/"), " | " + " ".join(self.numbers) if self.numbers else ""))
+        show("CPANEL %s - %s%s" % (STATES[state], text.replace("|", "/"), " | " + " ".join(self.numbers) if self.numbers else ""))
         return state
 
 
@@ -259,7 +265,7 @@ def main(arguments=None):
             except Refused as error:
                 report.say(UNKNOWN, "%s: cPanel says \"%s\"" % (part, error))
     except (Unreachable, OSError, ValueError) as error:
-        print("CPANEL UNKNOWN - %s" % str(error).replace("|", "/"))
+        show("CPANEL UNKNOWN - %s" % str(error).replace("|", "/"))
         return UNKNOWN
     return report.finish()
 
