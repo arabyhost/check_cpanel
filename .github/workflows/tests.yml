@@ -1,0 +1,59 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.9', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python3 tests/test_check.py
+
+  oldest-python:
+    runs-on: ubuntu-latest
+    container: python:3.6-slim-bullseye
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_check.py
+
+  checkmk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['check-mk-raw:2.3.0-latest', 'check-mk-raw:2.4.0-latest', 'check-mk-community:2.5.0-latest']
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 mkp.py
+      - run: docker pull -q "checkmk/${{ matrix.image }}"
+      - run: python3 tests/checkmk.py "checkmk/${{ matrix.image }}" dist/*.mkp
+      - if: failure()
+        run: docker logs --tail 40 cmk
+
+  icinga-and-nagios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -yqq icinga2-bin nagios4-core
+      - name: Icinga 2 reads its file
+        run: |
+          sudo cp check_cpanel /usr/lib/nagios/plugins/
+          sudo cp icinga2/cpanel.conf /etc/icinga2/conf.d/
+          sudo icinga2 daemon -C
+      - name: Nagios reads its file
+        run: |
+          sudo cp nagios/cpanel.cfg /etc/nagios4/conf.d/
+          sudo nagios4 -v /etc/nagios4/nagios.cfg
