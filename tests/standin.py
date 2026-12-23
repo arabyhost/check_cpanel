@@ -1,6 +1,7 @@
 """A stand-in for the four questions check_cpanel asks cPanel. Runs alone too: standin.py <address:port> <certificate> <key>"""
 import http.server
 import json
+import socketserver
 import ssl
 import sys
 import time
@@ -53,8 +54,12 @@ class CPanel(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+
+
 def serve(address, port, cert, key):
-    server = http.server.ThreadingHTTPServer((address, port), CPanel)
+    server = Server((address, port), CPanel)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(cert, key)
     server.socket = context.wrap_socket(server.socket, server_side=True)
